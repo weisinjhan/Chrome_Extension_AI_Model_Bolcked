@@ -1,0 +1,19 @@
+{
+  "name": "chrome_extension",
+  "version": "1.0.0",
+  "description": "Chrome MV3 AI model download guard proof of concept",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "demo": "node poc-demo/server.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "devDependencies": {
+    "@types/chrome": "^0.2.5",
+    "typescript": "^7.0.2"
+  }
+}

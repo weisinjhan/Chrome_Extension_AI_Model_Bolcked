@@ -1,0 +1,34 @@
+:root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; color: #e8eef8; background: #07111f; }
+body { width: 430px; max-height: 600px; margin: 0; overflow-y: auto; background: linear-gradient(150deg, #132d4d 0, #07111f 38%); }
+main { padding: 20px; }
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.eyebrow { margin: 0; color: #77adf5; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 4px 0 18px; font-size: 24px; }
+h2 { margin: 22px 0 10px; font-size: 14px; }
+.demo-badge { padding: 5px 9px; border-radius: 999px; background: #463b17; color: #ffe08a; font-size: 11px; font-weight: 800; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.summary div { padding: 12px; border: 1px solid #294665; border-radius: 12px; background: #0d1b2ddd; }
+.summary strong, .summary span { display: block; }
+.summary strong { font-size: 22px; }
+.summary span { margin-top: 2px; color: #9fb0c8; font-size: 11px; }
+.last-updated { margin: 10px 0 0; color: #899bb4; font-size: 11px; }
+.featured, details { border: 1px solid #294665; border-radius: 12px; background: #0c192ae8; }
+.featured { padding: 14px; }
+.featured.blocked { border-color: #763848; background: #25151de8; }
+.featured.empty { color: #899bb4; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.filename { overflow-wrap: anywhere; font-weight: 800; }
+.status { flex: none; padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.status.blocked { color: #ffaaaa; background: #4a1e2a; }
+.status.allowed { color: #83efc1; background: #123e35; }
+.status.error { color: #ffe08a; background: #463b17; }
+.metadata { display: grid; grid-template-columns: 112px 1fr; gap: 5px 9px; margin: 12px 0 0; font-size: 11px; }
+.metadata dt { color: #879ab5; }
+.metadata dd { margin: 0; overflow-wrap: anywhere; }
+.events { display: grid; gap: 8px; }
+details summary { padding: 12px; cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details[open] summary { border-bottom: 1px solid #294665; }
+.details-body { padding: 0 12px 12px; }
+.event-time { margin-top: 5px; color: #879ab5; font-size: 10px; }
+.empty-list { color: #899bb4; font-size: 12px; }

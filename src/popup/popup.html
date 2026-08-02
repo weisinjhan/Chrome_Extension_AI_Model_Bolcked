@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Model Download Guard</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">Download Guard POC</p>
+          <h1>下載安全紀錄</h1>
+        </div>
+        <span id="demo-badge" class="demo-badge" hidden>Demo</span>
+      </header>
+
+      <section class="summary" aria-label="下載摘要">
+        <div><strong id="blocked-count">0</strong><span>Blocked</span></div>
+        <div><strong id="allowed-count">0</strong><span>Allowed</span></div>
+        <div><strong id="error-count">0</strong><span>Errors</span></div>
+      </section>
+
+      <p id="last-updated" class="last-updated">尚無判斷紀錄</p>
+
+      <section aria-labelledby="latest-blocked-title">
+        <h2 id="latest-blocked-title">最近一次阻擋</h2>
+        <div id="latest-blocked" class="featured empty">尚無阻擋紀錄</div>
+      </section>
+
+      <section aria-labelledby="recent-title">
+        <h2 id="recent-title">最近 10 筆</h2>
+        <div id="recent-events" class="events"></div>
+      </section>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

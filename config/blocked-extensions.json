@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "description": "POC regulated model file types. A match is not a malicious-model determination.",
+  "blockedExtensions": [
+    ".safetensors",
+    ".ckpt",
+    ".pt",
+    ".pth",
+    ".bin",
+    ".onnx",
+    ".gguf",
+    ".ggml",
+    ".h5",
+    ".hdf5",
+    ".pb",
+    ".tflite",
+    ".mlmodel",
+    ".mlpackage",
+    ".joblib",
+    ".pkl",
+    ".pickle",
+    ".npz"
+  ]
+}

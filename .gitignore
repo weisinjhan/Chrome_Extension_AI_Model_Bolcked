@@ -1,0 +1,3 @@
+node_modules/
+# dist/ is intentionally versioned so non-developers can use Chrome
+# "Load unpacked" without installing Node.js or building the project.
