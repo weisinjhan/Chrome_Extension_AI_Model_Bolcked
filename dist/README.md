@@ -103,6 +103,16 @@ POST /api/v1/network/classify
 
 Log 不會列出完整下載 URL、query token、Cookie 或 Authorization header。
 
+若要在不啟動 Chrome 的情況下，先使用 `curl.exe` 驗證 API payload、HTTP status、
+JSON response、Internal / External / Unknown 與錯誤處理，請閱讀：
+
+```text
+local-resolver-api\README.md
+```
+
+該文件包含可直接複製的 health、10.*、11.*、8.8.8.8、實際 DNS、invalid JSON、
+invalid hostname、錯誤 route 與 Chrome preflight 測試。
+
 Launcher 使用：
 
 ```text
