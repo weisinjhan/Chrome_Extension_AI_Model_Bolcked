@@ -8,8 +8,3 @@
 *.html text eol=lf
 *.css text eol=lf
 *.gitignore text eol=lf
-
-poc-demo/files/*.pdf binary
-poc-demo/files/*.gguf binary
-poc-demo/files/*.safetensors binary
-poc-demo/files/*.onnx binary

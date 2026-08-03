@@ -1,1 +1,0 @@
-POC filename-only test fixture. This is a plain text document.

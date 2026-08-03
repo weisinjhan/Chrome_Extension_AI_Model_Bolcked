@@ -136,7 +136,7 @@ function renderRecent(events) {
     }
 }
 async function render() {
-    const values = await chrome.storage.local.get([STORAGE_KEYS.events, "demoMode"]);
+    const values = await chrome.storage.local.get(STORAGE_KEYS.events);
     const stored = values[STORAGE_KEYS.events];
     const events = Array.isArray(stored) ? stored : [];
     requireElement("blocked-count").textContent = String(events.filter((event) => event.action === "blocked").length);
@@ -145,7 +145,6 @@ async function render() {
     requireElement("last-updated").textContent = events.length === 0
         ? "尚無判斷紀錄"
         : `最近更新：${formatDate(events.at(-1)?.timestamp)}`;
-    requireElement("demo-badge").hidden = values["demoMode"] !== true;
     renderLatestBlocked([...events].reverse().find((event) => event.action === "blocked"));
     renderRecent(events);
 }

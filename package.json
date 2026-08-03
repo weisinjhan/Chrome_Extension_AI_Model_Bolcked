@@ -5,8 +5,7 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/build.mjs",
-    "demo": "node poc-demo/server.mjs"
+    "build": "node scripts/build.mjs"
   },
   "keywords": [],
   "author": "",

@@ -11,15 +11,5 @@
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "AI Model Download Guard POC"
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "http://localhost/*",
-        "http://127.0.0.1/*"
-      ],
-      "js": ["content/demo-result-bridge.js"],
-      "run_at": "document_idle"
-    }
-  ]
+  }
 }
