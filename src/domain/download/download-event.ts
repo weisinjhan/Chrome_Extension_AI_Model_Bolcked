@@ -18,6 +18,7 @@ export interface DownloadSecurityEvent {
   readonly networkType: "internal" | "external" | "unknown";
   readonly networkReasonCode: string;
   readonly networkStrategy: string;
+  readonly resolvedIps?: readonly string[];
   readonly riskType: RiskClassification;
   readonly action: "allowed" | "blocked" | "error";
   readonly reasonCode: string;

@@ -75,6 +75,7 @@ function eventRows(event: DownloadSecurityEvent): readonly (readonly [string, st
     ["Final URL", sanitizeDisplayUrl(event.finalUrl)],
     ["Network", event.networkType],
     ["Strategy", event.networkStrategy],
+    ["Resolved IPs", event.resolvedIps?.join(", ") ?? "—"],
     ["Network reason", event.networkReasonCode],
     ["Risk", event.riskType],
     ["Reason", event.reasonCode],

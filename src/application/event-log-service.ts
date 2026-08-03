@@ -51,6 +51,7 @@ export class EventLogService {
       networkType: decision.networkClassification,
       networkReasonCode: decision.networkReasonCode,
       networkStrategy: decision.networkStrategy,
+      ...(decision.resolvedIps === undefined ? {} : { resolvedIps: decision.resolvedIps }),
       riskType: decision.riskClassification,
       action,
       reasonCode: operationError?.reasonCode ?? decision.reasonCode,

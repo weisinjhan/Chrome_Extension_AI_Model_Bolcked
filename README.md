@@ -35,6 +35,19 @@ Extension 不能監控：
 Repository 已包含建置完成的 `dist/`。一般測試人員不需要安裝 TypeScript，也
 不需要先執行 build。
 
+此 PowerShell Local REST API branch 的 `dist/` 亦包含 API Script、雙擊啟動器、
+完整操作 SOP 與所有 `dist` 資料夾/檔案用途說明。測試人員只需取得完整 `dist`，
+不需要 Node.js、npm、VS Code、VS Code PowerShell Extension 或 PowerShell 7；但因
+Chrome Extension 不能自行啟動本機程式，仍須先執行
+`dist\start-local-resolver-api.cmd`，再於 Chrome 載入同一個 `dist`。
+
+交付版操作文件：
+
+```text
+dist\README.md
+dist\DIST-CONTENTS.md
+```
+
 ### 1. 取得專案
 
 #### 方法 A：GitHub Download ZIP
@@ -101,18 +114,46 @@ cd Chrome_Extension_AI_Model_Bolcked
 若 Chrome 顯示 Manifest 錯誤，最常見原因是選錯資料夾。選取的資料夾內必須
 直接存在 `manifest.json`，所以應選 `dist/`，不是專案根目錄。
 
-## 不需要額外測試網頁
+## 啟動本機 DNS Resolver API
 
-Extension 載入後會直接監控該 Chrome Profile 的一般下載，不需要啟動任何額外網站
-或本機伺服器。
+本 POC 使用純文字 PowerShell Script，解析「下載網址的 hostname」，再依公司規則
+判斷內外網。不需要安裝 EXE、Native Host、.NET SDK、Node.js 或修改 Registry。
+
+在專案根目錄開啟 PowerShell：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\local-resolver-api\local-resolver-api.ps1
+```
+
+看到以下訊息代表啟動成功：
+
+```text
+Local Resolver API listening on http://127.0.0.1:17831
+```
+
+每次 Extension 呼叫時，API 視窗會顯示 method/path，以及下載 hostname、分類、解析 IP
+與 reason code；不會顯示完整下載 URL、query token 或 Cookie。若下載時完全沒有新增
+request log，表示 Chrome 尚未連到 API。
+
+保持視窗開啟，測試結束後按 `Ctrl+C` 停止。可使用另一個 PowerShell 視窗檢查：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:17831/health
+```
+
+`-ExecutionPolicy Bypass` 只套用到這一次新啟動的 PowerShell 程序，不會修改
+`CurrentUser` 或 `LocalMachine` 的永久設定。只能在你有權管理且已核准的測試電腦使用；
+若公司 GPO、AppLocker 或 WDAC 禁止 Script，請交由管理員核准或簽署，不要自行繞過
+公司政策。詳細 API 測試方式見 `local-resolver-api/README.md`。
 
 ## 手動驗證流程
 
 ### 測試前確認
 
-1. 在 `chrome://extensions` 確認 Extension 已啟用且沒有 Errors。
-2. 確認工具列可看到 Extension 圖示。
-3. 確認受管制副檔名清單包含欲測試的副檔名：
+1. 確認 Local Resolver API 正在執行。
+2. 在 `chrome://extensions` 確認 Extension 已啟用且沒有 Errors。
+3. 確認工具列可看到 Extension 圖示。
+4. 確認受管制副檔名清單包含欲測試的副檔名：
 
    ```text
    dist\config\blocked-extensions.json
@@ -126,12 +167,13 @@ Extension 載入後會直接監控該 Chrome Profile 的一般下載，不需要
 4. 預期下載被取消或顯示失敗。
 5. 點 Extension 圖示查看最新事件。
 
-目前 Network Classifier 是 POC 固定 External Mock，因此預期事件包含：
+若下載 hostname 解析到公司內部 IP，模型副檔名也會允許；若解析到外部 IP，預期事件包含：
 
 ```text
 Network: external
-Strategy: static-mock-external
-Network reason: MOCK_EXTERNAL_NETWORK
+Strategy: local-resolver-api
+Resolved IPs: 實際解析的 IPv4
+Network reason: NON_COMPANY_IP_FOUND
 Risk: blocked
 Reason: EXTERNAL_MODEL_EXTENSION_BLOCKED
 Action: blocked
@@ -147,7 +189,7 @@ Action: blocked
 
 ```text
 Network: external
-Strategy: static-mock-external
+Strategy: local-resolver-api
 Risk: safe
 Reason: EXTERNAL_NON_MODEL_ALLOWED
 Action: allowed
@@ -180,6 +222,7 @@ Downloads API 事件發生前可能已有少量資料開始傳輸。此 POC 不�
 - 安全化後的來源與最終 URL。
 - Source / Final / Referrer hostname。
 - Network classification、strategy 與 reason code。
+- 本機 API 實際解析的 IPv4 addresses。
 - Risk classification 與最終 reason code。
 - 開始時間、記錄時間與判斷耗時。
 - Chrome API pause、resume 或 cancel 的操作錯誤。
@@ -251,16 +294,17 @@ dist\config\blocked-extensions.json
 
 若 Popup 顯示 `Action: blocked`，這是受管制副檔名測試的預期結果。
 
-### 所有下載都顯示 External
+### Network 顯示 Unknown
 
-這是目前 POC 的預期限制。目前使用：
+先查看 Popup 的 Network reason：
 
-```text
-MockNetworkClassifier → external
-```
+- `LOCAL_RESOLVER_UNAVAILABLE`：PowerShell API 未啟動或無法連線。
+- `LOCAL_RESOLVER_TIMEOUT`：API 在 2 秒內沒有回應。
+- `LOCAL_RESOLVER_INVALID_RESPONSE`：回應 JSON 不符合固定 schema。
+- `DNS_RESOLUTION_FAILED`：該下載 hostname 無法由測試電腦目前 DNS 解析。
+- `DNS_NO_IPV4_ADDRESSES`：沒有可用的 IPv4 address。
 
-尚未接上公司 Corporate Probe、Hostname Rule 或 Resolver API，所以目前不能用來驗證
-真實內網放行行為。
+目前規則為 Unknown + 黑名單副檔名阻擋，Unknown + 非黑名單副檔名允許。
 
 ## 開發與維護指令
 
@@ -280,14 +324,15 @@ Repository 刻意版本控制 `dist/`，讓非開發人員可直接使用「載�
 
 ## 權限與安全邊界
 
-Manifest 權限：
+Manifest 權限與精確的本機 API host permission：
 
 ```json
-["downloads", "storage"]
+"permissions": ["downloads", "storage"],
+"host_permissions": ["http://127.0.0.1:17831/*"]
 ```
 
 - 沒有 `<all_urls>`。
-- 沒有 `host_permissions`。
+- 只允許固定 `127.0.0.1:17831`，沒有任意網站 host permission。
 - 沒有 `content_scripts`。
 - 沒有 `dns` 權限。
 - 不讀取或執行下載內容。
@@ -297,10 +342,11 @@ Manifest 權限：
 
 ## 目前限制與後續方向
 
-- Network Classifier 目前固定回傳 External，只供最小垂直切片展示。
-- 真實 Internal / External / Unknown 分類尚未實作。
-- 正式環境應替換成 Corporate Probe、Hostname Rule 或 Resolver API。
-- Resolver API 回傳 IP 後，應集中套用 `CompanyInternalIpPolicy`。
+- Network Classifier 透過本機 PowerShell API 解析下載 hostname。
+- API 直接套用公司自訂的 10/11 第一個 octet 規則並回傳分類。
+- API 只保留 IPv4；IPv6-only hostname 會是 Unknown。
+- Script 必須在測試期間保持執行，且可能受公司 Script 執行政策限制。
+- 正式環境應替換成公司管理的 HTTPS Resolver API 或核准的本機程式。
 - 模型風險目前只依副檔名，不掃描模型內容。
 - `NetworkClassifier` 與 `ModelRiskChecker` 已透過介面注入，可在後續替換 adapter。
 - Extension 只能監控目前 Chrome Profile 可被 Downloads API 觀察的下載。

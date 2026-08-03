@@ -21,6 +21,7 @@ export class DownloadGuardService {
           networkClassification: network.type,
           networkReasonCode: network.reasonCode,
           networkStrategy: network.strategy,
+          ...(network.resolvedIps === undefined ? {} : { resolvedIps: network.resolvedIps }),
           riskClassification: "not-checked"
         };
       }
@@ -37,6 +38,7 @@ export class DownloadGuardService {
           networkClassification: network.type,
           networkReasonCode: network.reasonCode,
           networkStrategy: network.strategy,
+          ...(network.resolvedIps === undefined ? {} : { resolvedIps: network.resolvedIps }),
           riskClassification: "blocked",
           ...(risk.matchedExtension === undefined
             ? {}
@@ -51,6 +53,7 @@ export class DownloadGuardService {
         networkClassification: network.type,
         networkReasonCode: network.reasonCode,
         networkStrategy: network.strategy,
+        ...(network.resolvedIps === undefined ? {} : { resolvedIps: network.resolvedIps }),
         riskClassification: risk.type
       };
     } catch {
